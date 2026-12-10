@@ -1,0 +1,42 @@
+[
+  {
+    "parameters": null,
+    "type": "deletion"
+  },
+  {
+    "parameters": null,
+    "type": "non_fast_forward"
+  },
+  {
+    "parameters": {
+      "allowed_merge_methods": [
+        "squash"
+      ],
+      "dismiss_stale_reviews_on_push": true,
+      "require_code_owner_review": true,
+      "require_extra_approval_for_unattributed_changes": true,
+      "require_last_push_approval": false,
+      "required_approving_review_count": 0,
+      "required_review_thread_resolution": false,
+      "required_reviewers": []
+    },
+    "type": "pull_request"
+  },
+  {
+    "parameters": {
+      "do_not_enforce_on_create": true,
+      "required_status_checks": [
+        {
+          "context": "slice-review",
+          "integration_id": 5101376
+        },
+        {
+          "context": "test-lock",
+          "integration_id": 5101376
+        }
+      ],
+      "strict_required_status_checks_policy": true
+    },
+    "type": "required_status_checks"
+  }
+]
