@@ -24,6 +24,16 @@ class FindTest(unittest.TestCase):
             os.environ["STORY_RESULTS"] = str(Path(d) / "none.txt")
             self.assertEqual(stories.owed(), 0)
 
+    def test_refresh_fails_closed_outside_a_repo(self):
+        import os
+        with tempfile.TemporaryDirectory() as d:
+            old = os.getcwd()
+            os.chdir(d)
+            try:
+                self.assertEqual(stories.refresh(), 3)
+            finally:
+                os.chdir(old)
+
 
 if __name__ == "__main__":
     unittest.main()
