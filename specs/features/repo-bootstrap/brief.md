@@ -25,7 +25,8 @@ What a user can see once the feature is done:
   and the script says so when it is missing; revisit when a second machine
   image is used.
 - Any product behaviour: safe because this feature only prepares a
-  machine; revisit never, it belongs to the product features.
+  machine; revisit when the first product feature's brief is opened as a
+  PR.
 
 ## Limits it must respect
 None. No budget applies: the script reads one file and runs one command.
