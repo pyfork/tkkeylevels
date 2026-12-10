@@ -1,6 +1,7 @@
-# The server's OS and language, for the locked checks. Stack is still TBD:
-# these values are a placeholder the owner confirms before the checks run.
-RUNNER=ubuntu-22.04
-OS=ubuntu 22.04
-RUNTIME=python 3.10
+# The server's OS and language, for the locked checks. OS and python version
+# were read from the server on 2026-12-10. The language and the install command
+# are still to be confirmed when the stack is chosen.
+RUNNER=ubuntu-24.04
+OS=ubuntu 24.04
+RUNTIME=python 3.12
 INSTALL=scripts/install.sh
