@@ -26,8 +26,8 @@ if not has(start, tool + "refresh"): fails.append("AC-10: no SessionStart comman
 if not has(start, tool + "owed"): fails.append("AC-10: no SessionStart command runs 'scripts/stories.py owed'")
 if not has(commands("PreToolUse", "Bash"), tool + "gate"): fails.append("AC-10: no PreToolUse command with matcher Bash runs 'scripts/stories.py gate'")
 
-# CHECK 2
-# proves AC-11: every entry that was there before is still there
+# REGRESSION 1
+# guards AC-11: every entry that was there before is still there (passes before the work)
 if not has(commands("PreToolUse", "Bash"), r"hooks/block-merge\.sh"): fails.append("AC-11: the block-merge hook is gone from PreToolUse, matcher Bash")
 for event in ("UserPromptSubmit", "SessionStart", "PreModelSwitch", "PostModelSwitch"):
     if not has(commands(event), r"hooks/model_gate\.py"): fails.append(f"AC-11: the model gate is gone from {event}")

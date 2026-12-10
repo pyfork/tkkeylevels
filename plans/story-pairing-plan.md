@@ -178,10 +178,13 @@
 - **Why here:** last, because it only wires commands the first four
   slices make.
 - **Why this size:** one trigger, one outcome; est. 15 diff lines.
-- **Locked checks:** 2 `CHECK` groups, no `REGRESSION` group.
+- **Locked checks:** 1 `CHECK` group, 1 `REGRESSION` group.
   CHECK 1 (happy, AC-10): the two new entries are in the file.
-  CHECK 2 (edge, AC-11): the block-merge hook, the model gate on its
+  REGRESSION 1 (AC-11): the block-merge hook, the model gate on its
   four events, the allow rule and the attribution values are unchanged.
+  It passes before the work. What it guards: this slice edits the one
+  file that holds the merge guard's and the model gate's hook entries,
+  so an edit that drops or rewrites one of them must fail the check.
   LOCKED: acceptance/story-pairing-hooks.sh
 - **Flags added:** none
 - **Risks scanned:** app-wide only
