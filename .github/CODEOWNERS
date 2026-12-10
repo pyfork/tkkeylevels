@@ -1,3 +1,6 @@
 # One line per line of guard-data/risk-map.txt, in the same order.
 /.github/** @pyfork
 /.claude/** @pyfork
+# No owner on these two: a one-PR slice adds to both; test-lock.sh holds them instead.
+/.github/guard-data/locks/
+/.github/guard-data/retro-log.md

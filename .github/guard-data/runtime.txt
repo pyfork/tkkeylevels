@@ -1,0 +1,6 @@
+# The server's OS and language, for the locked checks. Stack is still TBD:
+# these values are a placeholder the owner confirms before the checks run.
+RUNNER=ubuntu-22.04
+OS=ubuntu 22.04
+RUNTIME=python 3.10
+INSTALL=scripts/install.sh
