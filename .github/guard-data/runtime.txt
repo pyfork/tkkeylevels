@@ -1,0 +1,7 @@
+# The server's OS and language, for the locked checks. OS and python version
+# were read from the server on 2026-12-10. The language and the install command
+# are still to be confirmed when the stack is chosen.
+RUNNER=ubuntu-24.04
+OS=ubuntu 24.04
+RUNTIME=python 3.12
+INSTALL=scripts/install.sh
