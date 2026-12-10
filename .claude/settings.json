@@ -3,6 +3,11 @@
     "commit": "",
     "pr": ""
   },
+  "permissions": {
+    "allow": [
+      "Bash(gh pr merge * --auto --squash)"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {
