@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Story pairing commands. Run from the repository root: python3 scripts/stories.py find <id> | owed | refresh"""
+"""Story pairing commands. Run from the repository root: python3 scripts/stories.py find <id> | owed | refresh | gate"""
+import contextlib
+import json
 import os
 import re
 import subprocess
@@ -45,16 +47,16 @@ def results_path():
     return Path(common) / "story-results.txt"
 
 
-def owed():
+def owed_ids():
+    """Ids of complete stories not yet in the accepted folder; None when the folders are not set."""
     roots = folders()
     if not all(roots):
-        print(NO_FOLDERS, file=sys.stderr)
-        return 2
+        return None
     try:
         passed = set(results_path().read_text().splitlines())
     except OSError:
         print("no saved review results; run: python3 scripts/stories.py refresh", file=sys.stderr)
-        return 0
+        return []
     # shortcut: a missing origin/main reads as no slice on main; fine until a repo has no remote
     log = subprocess.run(["git", "log", "origin/main", "--format=%B"], capture_output=True, text=True).stdout
     complete = {}  # story id -> every citing slice is on main with its checks passed
@@ -69,10 +71,34 @@ def owed():
             checks = re.findall(r"LOCKED:\s*(\S+)", sec)
             ok = bool(on_main) and all(f"PASS {c}" in passed for c in checks)
             complete[cited[1]] = complete.get(cited[1], True) and ok
-    for sid in sorted(complete):
-        if complete[sid] and not files_of(sid, roots[1]):
-            print(f"{sid} complete: promote it")
+    return [sid for sid in sorted(complete) if complete[sid] and not files_of(sid, roots[1])]
+
+
+def owed():
+    ids = owed_ids()
+    if ids is None:
+        print(NO_FOLDERS, file=sys.stderr)
+        return 2
+    for sid in ids:
+        print(f"{sid} complete: promote it")
     return 0
+
+
+def gate():
+    """PreToolUse Bash hook: refuse `gh pr create` while a promotion is owed."""
+    try:
+        cmd = json.load(sys.stdin)["tool_input"]["command"]
+    except (ValueError, KeyError, TypeError):
+        return 0  # not a hook payload: never block
+    if not re.search(r"\bgh\s+pr\s+create\b", cmd):
+        return 0
+    with contextlib.redirect_stderr(open(os.devnull, "w")):
+        refresh()  # a failed refresh is ignored: the saved results decide
+        ids = owed_ids()
+    if not ids:
+        return 0
+    print(f"Promotion owed for story {', '.join(ids)}: move it to the accepted folder before gh pr create.", file=sys.stderr)
+    return 2
 
 
 def refresh():
@@ -110,7 +136,9 @@ def main(argv):
         return owed()
     if len(argv) == 2 and argv[1] == "refresh":
         return refresh()
-    print("usage: stories.py find <id> | owed | refresh", file=sys.stderr)
+    if len(argv) == 2 and argv[1] == "gate":
+        return gate()
+    print("usage: stories.py find <id> | owed | refresh | gate", file=sys.stderr)
     return 2
 
 
