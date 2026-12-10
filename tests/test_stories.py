@@ -17,6 +17,13 @@ class FindTest(unittest.TestCase):
             self.assertEqual(stories.find("a01"), 0)
             self.assertEqual(stories.find("a09"), 1)
 
+    def test_owed_without_results_is_silent_ok(self):
+        import os
+        with tempfile.TemporaryDirectory() as d:
+            os.environ["STORIES_ROOT"] = os.environ["STORIES_ACCEPTED"] = d
+            os.environ["STORY_RESULTS"] = str(Path(d) / "none.txt")
+            self.assertEqual(stories.owed(), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
