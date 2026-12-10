@@ -1,0 +1,15 @@
+# docs/ is private in a public repo; the public folders are named
+docs/*
+!docs/adr/
+!docs/architecture/
+
+.claude/*
+!.claude/README-*.md
+!.claude/hooks/
+!.claude/settings.json
+
+# Agent rules stay private
+CLAUDE*.md
+
+.env
+.DS_Store

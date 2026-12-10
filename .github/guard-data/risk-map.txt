@@ -1,0 +1,3 @@
+# <DATA|ACCESS|SHARED> <path glob>, one per line.
+SHARED  .github/**
+SHARED  .claude/**
