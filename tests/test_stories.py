@@ -34,6 +34,13 @@ class FindTest(unittest.TestCase):
             finally:
                 os.chdir(old)
 
+    def test_gate_ignores_other_commands_and_bad_input(self):
+        import io
+        from unittest import mock
+        for text in ('{"tool_input":{"command":"git status"}}', '{"tool_input":{"command":"gh pr created"}}', "not json"):
+            with mock.patch("sys.stdin", io.StringIO(text)):
+                self.assertEqual(stories.gate(), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
