@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Story pairing commands. Run from the repository root: python3 scripts/stories.py find <id> | owed"""
+"""Story pairing commands. Run from the repository root: python3 scripts/stories.py find <id> | owed | refresh"""
 import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 
@@ -74,12 +75,42 @@ def owed():
     return 0
 
 
+def refresh():
+    """Save the latest merged review's locked-check results; exit 3 and keep the old copy on any failure."""
+    def run(*cmd):
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=5, check=True).stdout.strip()
+        if not out and cmd[1:3] != ("run", "download"):
+            raise ValueError("empty answer")
+        return out
+    try:
+        subject = run("git", "log", "-1", "--format=%s", "origin/main")
+        pr = re.search(r"\(#(\d+)\)$", subject)[1]
+        sha = run("gh", "pr", "view", pr, "--json", "headRefOid", "--jq", ".headRefOid")
+        rid = run("gh", "run", "list", "--commit", sha, "--workflow", "slice-review.yml", "--limit", "1",
+                  "--json", "databaseId", "--jq", ".[0].databaseId")
+        with tempfile.TemporaryDirectory() as d:
+            run("gh", "run", "download", rid, "-n", "locked-check-results", "-D", f"{d}/out")
+            got = Path(d, "out", "results.txt").read_bytes()
+        if not re.search(rb"(?m)^(PASS|FAIL) \S", got):
+            return 0  # a text-only review ran no locked check: keep what is saved
+        dest = results_path()
+        tmp = dest.with_name(dest.name + ".tmp")
+        tmp.write_bytes(got)
+        os.replace(tmp, dest)
+    except Exception as e:  # any failure keeps the saved copy
+        print(f"refresh failed, saved results kept: {type(e).__name__}", file=sys.stderr)
+        return 3
+    return 0
+
+
 def main(argv):
     if len(argv) == 3 and argv[1] == "find":
         return find(argv[2])
     if len(argv) == 2 and argv[1] == "owed":
         return owed()
-    print("usage: stories.py find <id> | owed", file=sys.stderr)
+    if len(argv) == 2 and argv[1] == "refresh":
+        return refresh()
+    print("usage: stories.py find <id> | owed | refresh", file=sys.stderr)
     return 2
 
 
